@@ -51,6 +51,8 @@ try:
     # --- Imagine Glonț ---
     BULLET_IMG = pygame.image.load(os.path.join(ASSET_DIR, 'bullet.png'))
     BOMB_IMG = pygame.image.load(os.path.join(ASSET_DIR, 'bomb.png'))
+    MONEY_BAG_IMG = pygame.image.load(os.path.join(ASSET_DIR, 'money_bag.png'))
+    AMMO_BAG_IMG = pygame.image.load(os.path.join(ASSET_DIR, 'ammo_bag.png'))
     
     images_loaded = True
     print("Resursele de bază au fost încărcate corect.")

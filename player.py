@@ -17,7 +17,7 @@ class Player(object):
 
         # Munitia jucatorului
         self.ammo = 15
-        self.max_ammo = 15
+        self.max_ammo = 100
 
         # Hitbox pentru coliziuni
         self.hitbox = (self.x, self.y, self.width, self.height)
