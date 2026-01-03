@@ -4,6 +4,8 @@ from player import Player   # Clasa ta
 from bullet import Bullet   # Clasa ta
 from bomb import Bomb
 from pickup import Pickup
+from coin import Coin
+from ammo_pack import Ammo
 from health_pack import HealthPack
 from background import Background
 
@@ -18,6 +20,14 @@ def run_game(win, clock):
     game_over_font = pygame.font.SysFont('comicsans', 100, True)
     pause_title_font = pygame.font.SysFont('comicsans', 70, True)
     pause_button_font = pygame.font.SysFont('arial', 35, True)
+    warning_font = pygame.font.SysFont('impact', 50) # Font mare și gros
+
+    # --- PORNEȘTE MUZICA ---
+    try:
+        # -1 înseamnă că se repetă la infinit (loop)
+        pygame.mixer.music.play(-1) 
+    except Exception:
+        pass
 
     # --- Creare Obiecte ---
     plane = Player(100, WIN_HEIGHT // 2, 64, 64)
@@ -172,11 +182,28 @@ def run_game(win, clock):
         for bullet in bullets:
             bullet.draw(win)
 
-        score_text = font.render(f"Score: {score}", 1, (0, 0, 0))
+        score_text = font.render(f"Score: {score}", 1, (255, 255, 255))
         win.blit(score_text, (10, 10))
 
-        ammo_text = font.render(f"Ammo: {plane.ammo}", 1, (0, 0, 0))
+        ammo_text = font.render(f"Ammo: {plane.ammo}", 1, (255, 255, 255))
         win.blit(ammo_text, (10, 40))
+
+        if no_ammo_blink_count > 0 and (no_ammo_blink_count % 2 == 0):
+            warn_text = warning_font.render("OUT OF AMMO!", 1, (255, 0, 0)) # Roșu
+            text_rect = warn_text.get_rect(center=(WIN_WIDTH // 2, WIN_HEIGHT // 2 - 50))
+            win.blit(warn_text, text_rect)
+
+        if ammo_full_timer > 0:
+            # Text Portocaliu (Orange) ca să difere de cel Roșu
+            full_text = warning_font.render("AMMO IS FULL!", 1, (255, 165, 0)) 
+            text_rect = full_text.get_rect(center=(WIN_WIDTH // 2, WIN_HEIGHT // 2))
+            win.blit(full_text, text_rect)
+
+        if health_full_timer > 0:
+            # Text Verde (Green)
+            health_text = warning_font.render("FULL HEALTH!", 1, (0, 255, 0)) 
+            text_rect = health_text.get_rect(center=(WIN_WIDTH // 2, WIN_HEIGHT // 2))
+            win.blit(health_text, text_rect)
 
         if game_over:
             text = game_over_font.render("GAME OVER", 1, (255, 0, 0))
@@ -206,7 +233,7 @@ def run_game(win, clock):
 
     def try_spawn_pickup():
         size_choice = random.choice(['small', 'small', 'small', 'medium', 'medium', 'large'])
-        type_choice = random.choice(['coin', 'coin', 'coin', 'ammo', 'health'])
+        type_choice = random.choice(['coin', 'coin', 'coin', 'ammo', 'health', 'health'])
         temp_pickup = Pickup(WIN_WIDTH + 50, 0, type_choice, size_choice)
         
         for _ in range(5):
@@ -229,11 +256,18 @@ def run_game(win, clock):
                         break
             
             if not collision:
-                if type_choice == 'health':
+                if type_choice == 'coin':
+                    pickups.append(Coin(WIN_WIDTH, rand_y, size_choice))
+                elif type_choice == 'ammo':
+                    pickups.append(Ammo(WIN_WIDTH, rand_y, size_choice))
+                elif type_choice == 'health':
                     pickups.append(HealthPack(WIN_WIDTH, rand_y, size_choice))
-                else:
-                    pickups.append(Pickup(WIN_WIDTH, rand_y, type_choice, size_choice))
                 break
+
+    no_ammo_blink_count = 0  # Câte "stări" mai are de parcurs (aprins/stins)
+    no_ammo_timer = 0        # Cronometru pentru durata fiecărei clipiri
+    ammo_full_timer = 0
+    health_full_timer = 0
 
     # --- FADE IN FROM BLACK ---
     fade = pygame.Surface((WIN_WIDTH, WIN_HEIGHT))
@@ -263,6 +297,21 @@ def run_game(win, clock):
         
         bg_near.speed = min(6, 2 + seconds_played * 0.05)
         bg_far.speed = min(3, 0.5 + seconds_played * 0.02)
+
+        if ammo_full_timer > 0:
+            ammo_full_timer = ammo_full_timer - 1
+
+        if health_full_timer > 0:
+            health_full_timer = health_full_timer - 1
+
+        # --- LOGICA DE ACTUALIZARE CLIPIRE ---
+        if no_ammo_blink_count > 0:
+            if no_ammo_timer > 0:
+                no_ammo_timer = no_ammo_timer - 1
+            else:
+                # Când timerul e gata, trecem la următoarea stare (din 6 în 5, din 5 în 4...)
+                no_ammo_blink_count = no_ammo_blink_count - 1
+                no_ammo_timer = 10 # Resetăm timerul pentru următoarea fază
 
         bg_far.update()
         bg_near.update()
@@ -296,6 +345,11 @@ def run_game(win, clock):
                 if plane.flying_straight and event.button == 1 and not game_over: 
                     if plane.ammo > 0:
                         plane.ammo -= 1
+
+                        # --- SUNET TRAGERE ---
+                        if SHOOT_SOUND:
+                            SHOOT_SOUND.play()
+
                         bullet_w = 30
                         bullet_h = 20
                         spawn_x = plane.x + plane.width
@@ -303,6 +357,14 @@ def run_game(win, clock):
                         bullets.append(Bullet(spawn_x, spawn_y, bullet_w, bullet_h))
                     else:
                         print("Fără muniție!")
+
+                        # --- SUNET EMPTY ---
+                        if OUT_OF_AMMO_SOUND:
+                            OUT_OF_AMMO_SOUND.play()
+
+                        if no_ammo_blink_count == 0: # Doar dacă nu rulează deja
+                            no_ammo_blink_count = 6
+                            no_ammo_timer = 10 # Cât de repede clipește (10 frame-uri)
 
         if not game_over:
             keys = pygame.key.get_pressed()
@@ -335,6 +397,10 @@ def run_game(win, clock):
                     if check_collision(bullet_rect, bomb_rect):
                         destroyed = bomb.hit()
                         bullets.remove(bullet)
+
+                        # --- SUNET EXPLOZIE (Dacă bomba e distrusă sau doar lovită) ---
+                        if EXPLOSION_SOUND:
+                            EXPLOSION_SOUND.play()
                         
                         if destroyed:
                             bombs.remove(bomb)
@@ -352,8 +418,20 @@ def run_game(win, clock):
                 if check_collision(plane_rect, bomb_rect):
                     plane.take_damage(bomb.damage)
                     bombs.remove(bomb)
+
+                    # --- SUNET EXPLOZIE (Dacă bomba e distrusă sau doar lovită) ---
+                    if EXPLOSION_SOUND:
+                        EXPLOSION_SOUND.play()
                     
                     if plane.health <= 0:
+                        # 1. Oprim muzica de fundal ca să se audă sunetul de final
+                        pygame.mixer.music.stop()
+                        
+                        # 2. Pornim sunetul de Game Over
+                        if GAME_OVER_SOUND:
+                            GAME_OVER_SOUND.play()
+                            
+                        # -----------------------------
                         game_over = True
                         print("Jocul s-a terminat!")
 
@@ -370,10 +448,26 @@ def run_game(win, clock):
                 if check_collision(plane_rect, pickup_rect):
                     if pickup.type == 'coin':
                         score = score + pickup.value
+                        pickups.remove(pickup)
+
                     elif pickup.type == 'ammo':
-                        plane.add_ammo(pickup.value)
+                        added = plane.add_ammo(pickup.value)
+
+                        if added:
+                            pickups.remove(pickup)
+                        else:
+                            print("Ammo Full!")
+                            ammo_full_timer = 90
+                            pickups.remove(pickup)
+    
                     elif pickup.type == 'health':
-                        plane.add_health(pickup.value)
-                    pickups.remove(pickup)
+                        added = plane.add_health(pickup.value)
+                        
+                        if added:
+                            pickups.remove(pickup)
+                        else:
+                            print("Health Full!")
+                            health_full_timer = 90 # 3 secunde
+                            pickups.remove(pickup) # Ștergem pachetul oricum
 
         redrawGameWindow()
