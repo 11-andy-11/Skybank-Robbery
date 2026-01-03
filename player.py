@@ -16,8 +16,8 @@ class Player(object):
         self.current_max = 100  # Viata maxima actuala (poate creste treptat)
 
         # Munitia jucatorului
-        self.ammo = 15
-        self.max_ammo = 100
+        self.ammo = 25
+        self.max_ammo = 25
 
         # Hitbox pentru coliziuni
         self.hitbox = (self.x, self.y, self.width, self.height)

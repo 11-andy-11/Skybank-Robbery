@@ -62,6 +62,43 @@ try:
     BG_NEAR_IMG = pygame.transform.scale(BG_NEAR_IMG, (WIN_WIDTH, WIN_HEIGHT))
 
     images_loaded = True
+
+    # --- MUZICĂ DE FUNDAL ---
+    pygame.mixer.init() # Inițializăm sistemul de sunet
+
+    try:
+        SOUND_DIR = os.path.join(BASE_DIR, 'sounds')
+    except NameError:
+        SOUND_DIR = 'sounds'
+
+    # Variabile globale pentru sunete (le inițializăm cu None ca să nu crape dacă lipsesc fișierele)
+    SHOOT_SOUND = None
+    EXPLOSION_SOUND = None
+    OUT_OF_AMMO_SOUND = None
+    GAME_OVER_SOUND = None
+
+    try:
+        SHOOT_SOUND = pygame.mixer.Sound(os.path.join(SOUND_DIR, 'shoot.wav'))
+        SHOOT_SOUND.set_volume(0.3) # Volum 30% (să nu fie asurzitor)
+
+        EXPLOSION_SOUND = pygame.mixer.Sound(os.path.join(SOUND_DIR, 'explosion.wav'))
+        EXPLOSION_SOUND.set_volume(0.4)
+
+        OUT_OF_AMMO_SOUND = pygame.mixer.Sound(os.path.join(SOUND_DIR, 'out_of_ammo.wav'))
+        OUT_OF_AMMO_SOUND.set_volume(0.6) # Un pic mai tare să se audă clar
+
+        GAME_OVER_SOUND = pygame.mixer.Sound(os.path.join(SOUND_DIR, 'game_over.wav'))
+        GAME_OVER_SOUND.set_volume(1.0) # Maxim
+
+        # Încărcare muzică de fundal
+        pygame.mixer.music.load(os.path.join(SOUND_DIR, 'music.mp3'))
+        pygame.mixer.music.set_volume(0.2) # Muzica mai încet, să se audă efectele
+
+        print("Sunetele au fost încărcate corect.")
+    except Exception as e:
+        print(f"Eroare la încărcarea sunetelor: {e}")
+        print("Asigură-te că ai folderul 'sounds' și fișierele shoot.wav, explosion.wav, music.wav")
+
     print("Resursele de bază au fost încărcate corect.")
     
 except pygame.error as e:
