@@ -53,7 +53,14 @@ try:
     BOMB_IMG = pygame.image.load(os.path.join(ASSET_DIR, 'bomb.png'))
     MONEY_BAG_IMG = pygame.image.load(os.path.join(ASSET_DIR, 'money_bag.png'))
     AMMO_BAG_IMG = pygame.image.load(os.path.join(ASSET_DIR, 'ammo_bag.png'))
-    
+    HEALTH_PACK_IMG = pygame.image.load(os.path.join(ASSET_DIR, 'health_pack.png'))
+    BG_FAR_IMG = pygame.image.load(os.path.join(ASSET_DIR, "bg_far.png"))
+    BG_NEAR_IMG = pygame.image.load(os.path.join(ASSET_DIR, "bg_near.png"))
+
+    # Scale to screen size
+    BG_FAR_IMG = pygame.transform.scale(BG_FAR_IMG, (WIN_WIDTH, WIN_HEIGHT))
+    BG_NEAR_IMG = pygame.transform.scale(BG_NEAR_IMG, (WIN_WIDTH, WIN_HEIGHT))
+
     images_loaded = True
     print("Resursele de bază au fost încărcate corect.")
     

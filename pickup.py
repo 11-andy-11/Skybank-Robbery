@@ -75,6 +75,35 @@ class Pickup(object):
                     print(f"Eroare imagine pickup: {e}")
                     self.image = pygame.Surface((self.width, self.height))
                     self.image.fill((255, 215, 0)) # Auriu
+        
+        if self.type == 'health':
+            if self.size_type == 'small':
+                self.width = 40
+                self.height = 40
+                self.value = 10
+            elif self.size_type == 'medium':
+                self.width = 64
+                self.height = 64
+                self.value = 25
+            else:
+                self.width = 90
+                self.height = 90
+                self.value = 50
+
+            self.hitbox = (self.x, self.y, self.width, self.height)
+            
+            if 'HEALTH_PACK_IMG' in globals() and HEALTH_PACK_IMG:
+                self.image = pygame.transform.scale(HEALTH_PACK_IMG, (self.width, self.height))
+            else:
+                # Fallback
+                try:
+                    base_img = pygame.image.load(os.path.join(ASSET_DIR, 'health_pack.png'))
+                    self.image = pygame.transform.scale(base_img, (self.width, self.height))
+                except Exception as e:
+                    print(f"Eroare imagine pickup: {e}")
+                    self.image = pygame.Surface((self.width, self.height))
+                    self.image.fill((255, 215, 0)) # Auriu
+
 
     def draw(self, win):
         if self.image:
