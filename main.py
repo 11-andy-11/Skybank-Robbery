@@ -5,6 +5,9 @@ from player import Player   # Clasa ta
 from bullet import Bullet   # Clasa ta
 from bomb import Bomb
 from pickup import Pickup
+from health_pack import HealthPack
+from background import Background
+
 import random
 from utils import check_collision
 
@@ -39,9 +42,15 @@ start_ticks = pygame.time.get_ticks() # Pentru a masura timpul scurs
 ADD_PICKUP_EVENT = pygame.USEREVENT + 2 
 pygame.time.set_timer(ADD_PICKUP_EVENT, 3000) # Apar la fiecare 3 secunde
 
+# --- BACKGROUND (Parallax) ---
+bg_far = Background(BG_FAR_IMG, speed=1)    # fundal îndepărtat
+bg_near = Background(BG_NEAR_IMG, speed=3)  # fundal apropiat
+
 # --- Schelet Funcție de Desenare ---
 def redrawGameWindow():
-    win.fill((255, 255, 255)) # Fundal alb
+    if not game_over:
+        bg_far.draw(win)
+        bg_near.draw(win)
     
     plane.draw(win)
 
@@ -102,7 +111,7 @@ def try_spawn_pickup():
     size_choice = random.choice(['small', 'small', 'small', 'medium', 'medium', 'large'])
 
     # ALEGEM TIPUL
-    type_choice = random.choice(['coin', 'coin', 'coin', 'ammo'])
+    type_choice = random.choice(['coin', 'coin', 'coin', 'ammo', 'health'])
     
     # Creăm unul temporar pentru a ști dimensiunile
     temp_pickup = Pickup(WIN_WIDTH + 50, 0, type_choice, size_choice)
@@ -130,7 +139,10 @@ def try_spawn_pickup():
                     break
         
         if not collision:
-            pickups.append(Pickup(WIN_WIDTH, rand_y, type_choice, size_choice))
+            if type_choice == 'health':
+                pickups.append(HealthPack(WIN_WIDTH, rand_y, size_choice))
+            else:
+                pickups.append(Pickup(WIN_WIDTH, rand_y, type_choice, size_choice))
             break
 
 # --- Bucla Principală ---
@@ -145,6 +157,15 @@ while run:
     seconds_played = (pygame.time.get_ticks() - start_ticks) // 1000
     current_spawn_time = max(500, base_spawn_time - (seconds_played * 50))
     
+    # --- Parallax speed scaling ---
+    bg_near.speed = min(6, 2 + seconds_played * 0.05)
+    bg_far.speed = min(3, 0.5 + seconds_played * 0.02)
+
+
+    # --- UPDATE BACKGROUND ---
+    bg_far.update()
+    bg_near.update()
+
     # --- Gestionare Evenimente (Input) ---
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
@@ -260,6 +281,8 @@ while run:
                     score = score + pickup.value
                 elif pickup.type == 'ammo':
                     plane.add_ammo(pickup.value)
+                elif pickup.type == 'health':
+                    plane.add_health(pickup.value)
                 pickups.remove(pickup)
 
     # --- Redesenare Fereastră ---
