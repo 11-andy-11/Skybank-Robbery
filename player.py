@@ -23,7 +23,7 @@ class Player(object):
         self.hitbox = (self.x, self.y, self.width, self.height)
 
         # Pentru animatie
-        self.walkCount = 0
+        self.flightCount = 0
         self.up = False
         self.down = False
         self.flying_straight = True
@@ -43,18 +43,19 @@ class Player(object):
 
     def draw(self, win):
         # Daca s-au afisat toate cadrele animatiei, revenim la inceput
-        if self.walkCount + 1 >= 27:
-            self.walkCount = 0
+        if self.flightCount + 1 >= 27:
+            self.flightCount = 0
 
         # In functie de directie, desenam imaginea corespunzatoare
         if self.up:
-            win.blit(self.flyUp_imgs[self.walkCount // 3], (self.x, self.y))
-            self.walkCount += 1
+            win.blit(self.flyUp_imgs[self.flightCount // 3], (self.x, self.y))
+            self.flightCount += 1
         elif self.down:
-            win.blit(self.flyDown_imgs[self.walkCount // 3], (self.x, self.y))
-            self.walkCount += 1
+            win.blit(self.flyDown_imgs[self.flightCount // 3], (self.x, self.y))
+            self.flightCount += 1
         else:
             win.blit(self.flyStraight_img, (self.x, self.y))
+            self.flightCount = 0
 
         # Calculam cate pixeli reprezinta 1 punct de viata
         pixels_per_hp = self.width / 100
