@@ -24,28 +24,28 @@ try:
     # 2. Vector pentru mers în SUS (9 imagini)
     # Am încărcat 'up.png' de 9 ori. Dacă ai up1.png, up2.png, modifică aici.
     FLY_UP_IMGS = [
+        pygame.image.load(os.path.join(ASSET_DIR, 'up-30-degrees.png')),
+        pygame.image.load(os.path.join(ASSET_DIR, 'up-30-degrees.png')),
+        pygame.image.load(os.path.join(ASSET_DIR, 'up-30-degrees.png')),
+        pygame.image.load(os.path.join(ASSET_DIR, 'up-30-degrees.png')),
+        pygame.image.load(os.path.join(ASSET_DIR, 'up-30-degrees.png')),
+        pygame.image.load(os.path.join(ASSET_DIR, 'up-30-degrees.png')),
         pygame.image.load(os.path.join(ASSET_DIR, 'up.png')),
         pygame.image.load(os.path.join(ASSET_DIR, 'up.png')),
         pygame.image.load(os.path.join(ASSET_DIR, 'up.png')),
-        pygame.image.load(os.path.join(ASSET_DIR, 'up.png')),
-        pygame.image.load(os.path.join(ASSET_DIR, 'up.png')),
-        pygame.image.load(os.path.join(ASSET_DIR, 'up.png')),
-        pygame.image.load(os.path.join(ASSET_DIR, 'up.png')),
-        pygame.image.load(os.path.join(ASSET_DIR, 'up.png')),
-        pygame.image.load(os.path.join(ASSET_DIR, 'up.png'))
     ]
     
     # 3. Vector pentru mers în JOS (9 imagini)
     FLY_DOWN_IMGS = [
+        pygame.image.load(os.path.join(ASSET_DIR, 'down-15-degrees.png')),
+        pygame.image.load(os.path.join(ASSET_DIR, 'down-15-degrees.png')),
+        pygame.image.load(os.path.join(ASSET_DIR, 'down-15-degrees.png')),
+        pygame.image.load(os.path.join(ASSET_DIR, 'down-30-degrees.png')),
+        pygame.image.load(os.path.join(ASSET_DIR, 'down-30-degrees.png')),
+        pygame.image.load(os.path.join(ASSET_DIR, 'down-30-degrees.png')),
         pygame.image.load(os.path.join(ASSET_DIR, 'down.png')),
         pygame.image.load(os.path.join(ASSET_DIR, 'down.png')),
         pygame.image.load(os.path.join(ASSET_DIR, 'down.png')),
-        pygame.image.load(os.path.join(ASSET_DIR, 'down.png')),
-        pygame.image.load(os.path.join(ASSET_DIR, 'down.png')),
-        pygame.image.load(os.path.join(ASSET_DIR, 'down.png')),
-        pygame.image.load(os.path.join(ASSET_DIR, 'down.png')),
-        pygame.image.load(os.path.join(ASSET_DIR, 'down.png')),
-        pygame.image.load(os.path.join(ASSET_DIR, 'down.png'))
     ]
 
     # --- Imagine Glonț ---

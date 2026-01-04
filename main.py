@@ -13,9 +13,9 @@ import random
 from utils import check_collision
 
 def run_game(win, clock):
+
     pygame.font.init()
 
-    
     font = pygame.font.SysFont('arial', 30, True)
     game_over_font = pygame.font.SysFont('comicsans', 100, True)
     pause_title_font = pygame.font.SysFont('comicsans', 70, True)
@@ -61,6 +61,8 @@ def run_game(win, clock):
         # --- BLUR EFFECT ---
         # Capturăm ecranul curent
         screenshot = win.copy()
+
+        pygame.mixer.music.pause()
         
         # Creăm un overlay semi-transparent
         blur_surface = pygame.Surface((WIN_WIDTH, WIN_HEIGHT))
@@ -163,6 +165,7 @@ def run_game(win, clock):
             pygame.display.update()
 
         pygame.mouse.set_visible(False)
+        pygame.mixer.music.unpause()
         return choice
 
     # --- Functii interne ---
@@ -307,8 +310,8 @@ def run_game(win, clock):
         seconds_played = (pygame.time.get_ticks() - start_ticks) // 1000
         current_spawn_time = max(500, base_spawn_time - (seconds_played * 50))
         
-        bg_near.speed = min(6, 2 + seconds_played * 0.05)
-        bg_far.speed = min(3, 0.5 + seconds_played * 0.02)
+        #bg_near.speed = min(6, 2 + seconds_played * 0.05)
+        #bg_far.speed = min(3, 0.5 + seconds_played * 0.02)
 
         if ammo_full_timer > 0:
             ammo_full_timer = ammo_full_timer - 1
