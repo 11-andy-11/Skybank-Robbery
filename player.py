@@ -23,7 +23,7 @@ class Player(object):
         self.hitbox = (self.x, self.y, self.width, self.height)
 
         # Pentru animatie
-        self.walkCount = 0
+        self.flightCount = 0
         self.up = False
         self.down = False
         self.flying_straight = True
@@ -42,19 +42,45 @@ class Player(object):
         self.flyStraight_img = pygame.transform.scale(FLY_STRAIGHT_IMG, (self.width, self.height))
 
     def draw(self, win):
-        # Daca s-au afisat toate cadrele animatiei, revenim la inceput
-        if self.walkCount + 1 >= 27:
-            self.walkCount = 0
-
-        # In functie de directie, desenam imaginea corespunzatoare
+        # --- LOGICA PENTRU URCARE (UP) ---
         if self.up:
-            win.blit(self.flyUp_imgs[self.walkCount // 3], (self.x, self.y))
-            self.walkCount += 1
+            # Siguranță: Dacă cumva a sărit peste 8, îl aducem înapoi la 8
+            if self.flightCount > 8:
+                self.flightCount = 8
+
+            # 1. Alegem imaginea curentă (folosim direct contorul ca index)
+            # Folosim numele corect: self.flyUp_imgs
+            self.image = self.flyUp_imgs[self.flightCount]
+            
+            # 2. Creștem contorul DOAR dacă nu am ajuns la ultima poză (index 8)
+            # Asta face ca animația să se blocheze la maxim (45 grade) cât timp ții apăsat
+            if self.flightCount < 8:
+                self.flightCount += 1
+
+        # --- LOGICA PENTRU COBORÂRE (DOWN) ---
         elif self.down:
-            win.blit(self.flyDown_imgs[self.walkCount // 3], (self.x, self.y))
-            self.walkCount += 1
+            if self.flightCount > 8:
+                self.flightCount = 8
+
+            # Folosim numele corect: self.flyDown_imgs
+            self.image = self.flyDown_imgs[self.flightCount]
+            
+            # La fel, blocăm la ultima poză
+            if self.flightCount < 8:
+                self.flightCount += 1
+
+        # --- LOGICA DE RESETARE (STRAIGHT) ---
         else:
-            win.blit(self.flyStraight_img, (self.x, self.y))
+            # Când iei degetul, resetăm la 0.
+            # Astfel, data viitoare când apeși, animația începe iar de la 15 grade.
+            self.flightCount = 0
+            
+            # Folosim numele corect: self.flyStraight_img
+            self.image = self.flyStraight_img
+
+        # --- DESENAREA FINALĂ ---
+        # Desenăm imaginea care a fost aleasă mai sus în if/else
+        win.blit(self.image, (self.x, self.y))
 
         # Calculam cate pixeli reprezinta 1 punct de viata
         pixels_per_hp = self.width / 100

@@ -5,7 +5,7 @@ from bullet import Bullet   # Clasa ta
 from bomb import Bomb
 from pickup import Pickup
 from coin import Coin
-from ammo_pack import Ammo
+from ammo_pack import AmmoPack
 from health_pack import HealthPack
 from background import Background
 
@@ -13,9 +13,9 @@ import random
 from utils import check_collision
 
 def run_game(win, clock):
+
     pygame.font.init()
 
-    
     font = pygame.font.SysFont('arial', 30, True)
     game_over_font = pygame.font.SysFont('comicsans', 100, True)
     pause_title_font = pygame.font.SysFont('comicsans', 70, True)
@@ -61,6 +61,8 @@ def run_game(win, clock):
         # --- BLUR EFFECT ---
         # Capturăm ecranul curent
         screenshot = win.copy()
+
+        pygame.mixer.music.pause()
         
         # Creăm un overlay semi-transparent
         blur_surface = pygame.Surface((WIN_WIDTH, WIN_HEIGHT))
@@ -163,6 +165,7 @@ def run_game(win, clock):
             pygame.display.update()
 
         pygame.mouse.set_visible(False)
+        pygame.mixer.music.unpause()
         return choice
 
     # --- Functii interne ---
@@ -234,7 +237,19 @@ def run_game(win, clock):
     def try_spawn_pickup():
         size_choice = random.choice(['small', 'small', 'small', 'medium', 'medium', 'large'])
         type_choice = random.choice(['coin', 'coin', 'coin', 'ammo', 'health', 'health'])
-        temp_pickup = Pickup(WIN_WIDTH + 50, 0, type_choice, size_choice)
+        
+        # 2. Creăm obiectul specific TEMPORAR (ca să îi știm dimensiunile width/height)
+        # Îl punem inițial la Y=0, îl vom muta mai jos când testăm pozițiile
+        temp_pickup = None
+        spawn_x = WIN_WIDTH + 50
+
+        if type_choice == 'coin':
+            temp_pickup = Coin(spawn_x, 0, size_choice)
+        elif type_choice == 'ammo':
+            # Atenție: Asigură-te că numele clasei e corect (Ammo sau AmmoPack)
+            temp_pickup = AmmoPack(spawn_x, 0, size_choice) 
+        elif type_choice == 'health':
+            temp_pickup = HealthPack(spawn_x, 0, size_choice)
         
         for _ in range(5):
             rand_y = random.randrange(50, WIN_HEIGHT - temp_pickup.height - 50)
@@ -259,7 +274,7 @@ def run_game(win, clock):
                 if type_choice == 'coin':
                     pickups.append(Coin(WIN_WIDTH, rand_y, size_choice))
                 elif type_choice == 'ammo':
-                    pickups.append(Ammo(WIN_WIDTH, rand_y, size_choice))
+                    pickups.append(AmmoPack(WIN_WIDTH, rand_y, size_choice))
                 elif type_choice == 'health':
                     pickups.append(HealthPack(WIN_WIDTH, rand_y, size_choice))
                 break
@@ -295,8 +310,8 @@ def run_game(win, clock):
         seconds_played = (pygame.time.get_ticks() - start_ticks) // 1000
         current_spawn_time = max(500, base_spawn_time - (seconds_played * 50))
         
-        bg_near.speed = min(6, 2 + seconds_played * 0.05)
-        bg_far.speed = min(3, 0.5 + seconds_played * 0.02)
+        #bg_near.speed = min(6, 2 + seconds_played * 0.05)
+        #bg_far.speed = min(3, 0.5 + seconds_played * 0.02)
 
         if ammo_full_timer > 0:
             ammo_full_timer = ammo_full_timer - 1
@@ -446,11 +461,11 @@ def run_game(win, clock):
                 pickup_rect = (pickup.x, pickup.y, pickup.width, pickup.height)
                 
                 if check_collision(plane_rect, pickup_rect):
-                    if pickup.type == 'coin':
+                    if isinstance(pickup, Coin):
                         score = score + pickup.value
                         pickups.remove(pickup)
 
-                    elif pickup.type == 'ammo':
+                    elif isinstance(pickup, AmmoPack):
                         added = plane.add_ammo(pickup.value)
 
                         if added:
@@ -460,7 +475,7 @@ def run_game(win, clock):
                             ammo_full_timer = 90
                             pickups.remove(pickup)
     
-                    elif pickup.type == 'health':
+                    elif isinstance(pickup, HealthPack):
                         added = plane.add_health(pickup.value)
                         
                         if added:
