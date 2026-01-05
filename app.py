@@ -4,31 +4,28 @@ from settings import *
 from intro import play_intro
 from main import run_game
 
-# --- PYGAME INITIALIZATION ---
+# Initialization
 pygame.init()
 win = pygame.display.set_mode((WIN_WIDTH, WIN_HEIGHT))
 pygame.display.set_caption("Skybank Robbery")
 clock = pygame.time.Clock()
 
-# --- MENU FUNCTION ---
+# Main menu
 def show_main_menu():
-    # --- SHOW CURSOR ---
     pygame.mouse.set_visible(True)
     
-    # --- LOAD ASSETS ---
+    # Load assets + other visuals
     bg = pygame.image.load(os.path.join("photos", "bg_far.png")).convert()
     bg = pygame.transform.scale(bg, (WIN_WIDTH, WIN_HEIGHT))
-    
-    # --- FONTS ---
+
     title_font = pygame.font.SysFont('comicsans', 80, True)
     button_font = pygame.font.SysFont('arial', 40, True)
-    
-    # --- COLORS ---
+
     WHITE = (255, 255, 255)
     BLACK = (0, 0, 0)
     HOVER_COLOR = (200, 200, 200)
     
-    # --- BUTTON DIMENSIONS ---
+    # Buttons
     button_width = 250
     button_height = 70
     button_x = WIN_WIDTH // 2 - button_width // 2
@@ -39,15 +36,14 @@ def show_main_menu():
     start_button = pygame.Rect(button_x, start_button_y, button_width, button_height)
     quit_button = pygame.Rect(button_x, quit_button_y, button_width, button_height)
     
-    # --- FADE IN ---
+    # Fade in
     fade = pygame.Surface((WIN_WIDTH, WIN_HEIGHT))
     fade.fill((0, 0, 0))
     
     for alpha in range(255, -1, -8):
         clock.tick(60)
         win.blit(bg, (0, 0))
-        
-        # --- TITLE ---
+
         title = title_font.render("Skybank Robbery", True, WHITE)
         title_rect = title.get_rect(center=(WIN_WIDTH // 2, 150))
         win.blit(title, title_rect)
@@ -56,7 +52,7 @@ def show_main_menu():
         win.blit(fade, (0, 0))
         pygame.display.update()
     
-    # --- MENU LOOP ---
+    # Loop until choice
     running = True
     choice = None
     
@@ -64,7 +60,7 @@ def show_main_menu():
         clock.tick(60)
         mouse_pos = pygame.mouse.get_pos()
         
-        # --- EVENTS ---
+        # Events
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 choice = "quit"
@@ -78,15 +74,15 @@ def show_main_menu():
                     choice = "quit"
                     running = False
         
-        # --- DRAW BACKGROUND ---
+        # Draw visuals
         win.blit(bg, (0, 0))
         
-        # --- DRAW TITLE ---
+        # Title
         title = title_font.render("Skybank Robbery", True, WHITE)
         title_rect = title.get_rect(center=(WIN_WIDTH // 2, 150))
         win.blit(title, title_rect)
         
-        # --- DRAW START BUTTON ---
+        # Start
         if start_button.collidepoint(mouse_pos):
             pygame.draw.rect(win, HOVER_COLOR, start_button, border_radius=10)
         else:
@@ -97,7 +93,7 @@ def show_main_menu():
         start_text_rect = start_text.get_rect(center=start_button.center)
         win.blit(start_text, start_text_rect)
         
-        # --- DRAW QUIT BUTTON ---
+        # Quit
         if quit_button.collidepoint(mouse_pos):
             pygame.draw.rect(win, HOVER_COLOR, quit_button, border_radius=10)
         else:
@@ -112,7 +108,7 @@ def show_main_menu():
     
     return choice
 
-# ========== GAME LOOP ==========
+# Game loop
 game_running = True
 
 while game_running:
@@ -122,12 +118,12 @@ while game_running:
         play_intro(win, clock)
         result = run_game(win, clock)
         
-        # Loop for restart
+        # Restart
         while result == "restart":
             play_intro(win, clock)
             result = run_game(win, clock)
         
-        # Check the final result
+        # Quit
         if result == "quit":
             game_running = False
        
