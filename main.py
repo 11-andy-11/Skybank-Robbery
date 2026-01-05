@@ -29,7 +29,7 @@ def run_game(win, clock):
     except Exception:
         pass
 
-    # --- Create Objects ---
+    # Create Objects
     plane = Player(100, WIN_HEIGHT // 2, 64, 64)
     bullets = []
     bombs = []
@@ -46,7 +46,7 @@ def run_game(win, clock):
     ADD_PICKUP_EVENT = pygame.USEREVENT + 2 
     pygame.time.set_timer(ADD_PICKUP_EVENT, 3000)
 
-    # BACKGROUND (Parallax) 
+    # Background
     bg_far = Background(BG_FAR_IMG, speed=1)
     bg_near = Background(BG_NEAR_IMG, speed=3)
 
@@ -102,7 +102,7 @@ def run_game(win, clock):
     ammo_full_timer = 0
     health_full_timer = 0
 
-    # FADE IN FROM BLACK 
+    # Fade in
     fade = pygame.Surface((WIN_WIDTH, WIN_HEIGHT))
     fade.fill((0, 0, 0))
     pygame.mouse.set_visible(False)
@@ -118,7 +118,7 @@ def run_game(win, clock):
         pygame.display.update()
         clock.tick(60)
 
-    # Main Loop 
+    # Main loop 
     game_over = False 
     run = True
 
@@ -139,7 +139,7 @@ def run_game(win, clock):
             if no_ammo_timer > 0:
                 no_ammo_timer = no_ammo_timer - 1
             else:
-                # When timer finishes, go to next state (from 6 to 5, 5 to 4...)
+                # When timer done, go to next state
                 no_ammo_blink_count = no_ammo_blink_count - 1
                 no_ammo_timer = 10 # Reset timer for next phase
 
@@ -150,7 +150,7 @@ def run_game(win, clock):
             if event.type == pygame.QUIT:
                 return "quit"
 
-            # --- PAUSE WITH ESC ---
+            # pause at ESc
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE and not game_over:
                     pause_choice = show_pause_menu(win, clock)
@@ -158,9 +158,9 @@ def run_game(win, clock):
                     if pause_choice == "continue":
                         pass  # Continue game
                     elif pause_choice == "restart":
-                        return "restart"  # Return signal for restart
+                        return "restart"  # restart
                     elif pause_choice == "menu":
-                        return "menu"  # Return signal for menu
+                        return "menu"  # back to main menu
                     elif pause_choice == "quit":
                         return "quit"
     
