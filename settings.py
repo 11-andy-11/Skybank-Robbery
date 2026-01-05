@@ -1,28 +1,26 @@
-# settings.py
 import pygame
 import os
 
-# --- Constante Fereastră ---
+# --- Window Constants ---
 WIN_WIDTH = 1024
 WIN_HEIGHT = 768
 FPS = 30
 
-# --- Calea către folderul de resurse ---
+# --- Path to Assets Directory ---
 try:
     BASE_DIR = os.path.dirname(__file__)
     ASSET_DIR = os.path.join(BASE_DIR, 'photos')
 except NameError: 
     ASSET_DIR = 'photos' 
 
-
-# --- Încărcare Imagini ---
+# --- Load Images ---
 images_loaded = False
 try:
-    # 1. Imaginea pentru mers DREPT (Singulară, nu listă)
+    # 1. Image for flying STRAIGHT (Single image, not a list)
     FLY_STRAIGHT_IMG = pygame.image.load(os.path.join(ASSET_DIR, 'forward.png'))
     
-    # 2. Vector pentru mers în SUS (9 imagini)
-    # Am încărcat 'up.png' de 9 ori. Dacă ai up1.png, up2.png, modifică aici.
+    # 2. Vector for flying UP (9 images)
+    # I loaded 'up.png' 9 times (or variants). If you have up1.png, up2.png, modify here.
     FLY_UP_IMGS = [
         pygame.image.load(os.path.join(ASSET_DIR, 'up-30-degrees.png')),
         pygame.image.load(os.path.join(ASSET_DIR, 'up-30-degrees.png')),
@@ -35,7 +33,7 @@ try:
         pygame.image.load(os.path.join(ASSET_DIR, 'up.png')),
     ]
     
-    # 3. Vector pentru mers în JOS (9 imagini)
+    # 3. Vector for flying DOWN (9 images)
     FLY_DOWN_IMGS = [
         pygame.image.load(os.path.join(ASSET_DIR, 'down-15-degrees.png')),
         pygame.image.load(os.path.join(ASSET_DIR, 'down-15-degrees.png')),
@@ -48,7 +46,7 @@ try:
         pygame.image.load(os.path.join(ASSET_DIR, 'down.png')),
     ]
 
-    # --- Imagine Glonț ---
+    # --- Load Game Object Images ---
     BULLET_IMG = pygame.image.load(os.path.join(ASSET_DIR, 'bullet.png'))
     BOMB_IMG = pygame.image.load(os.path.join(ASSET_DIR, 'bomb.png'))
     MONEY_BAG_IMG = pygame.image.load(os.path.join(ASSET_DIR, 'money_bag.png'))
@@ -63,15 +61,15 @@ try:
 
     images_loaded = True
 
-    # --- MUZICĂ DE FUNDAL ---
-    pygame.mixer.init() # Inițializăm sistemul de sunet
+    # --- BACKGROUND MUSIC & SOUNDS ---
+    pygame.mixer.init() # Initialize the sound system
 
     try:
         SOUND_DIR = os.path.join(BASE_DIR, 'sounds')
     except NameError:
         SOUND_DIR = 'sounds'
 
-    # Variabile globale pentru sunete (le inițializăm cu None ca să nu crape dacă lipsesc fișierele)
+    # Global variables for sounds (initialized to None to avoid crashes if files are missing)
     SHOOT_SOUND = None
     EXPLOSION_SOUND = None
     OUT_OF_AMMO_SOUND = None
@@ -79,28 +77,29 @@ try:
 
     try:
         SHOOT_SOUND = pygame.mixer.Sound(os.path.join(SOUND_DIR, 'shoot.wav'))
-        SHOOT_SOUND.set_volume(0.3) # Volum 30% (să nu fie asurzitor)
+        SHOOT_SOUND.set_volume(0.3) # 30% Volume (so it's not deafening)
 
         EXPLOSION_SOUND = pygame.mixer.Sound(os.path.join(SOUND_DIR, 'explosion.wav'))
         EXPLOSION_SOUND.set_volume(0.4)
 
         OUT_OF_AMMO_SOUND = pygame.mixer.Sound(os.path.join(SOUND_DIR, 'out_of_ammo.wav'))
-        OUT_OF_AMMO_SOUND.set_volume(0.6) # Un pic mai tare să se audă clar
+        OUT_OF_AMMO_SOUND.set_volume(0.6) # A bit louder to be heard clearly
 
         GAME_OVER_SOUND = pygame.mixer.Sound(os.path.join(SOUND_DIR, 'game_over.wav'))
-        GAME_OVER_SOUND.set_volume(1.0) # Maxim
+        GAME_OVER_SOUND.set_volume(1.0) # Max volume
 
-        # Încărcare muzică de fundal
+        # Load Background Music
         pygame.mixer.music.load(os.path.join(SOUND_DIR, 'music.mp3'))
-        pygame.mixer.music.set_volume(0.2) # Muzica mai încet, să se audă efectele
+        pygame.mixer.music.set_volume(0.2) # Lower music volume so effects can be heard
 
-        print("Sunetele au fost încărcate corect.")
+        print("Sounds loaded successfully.")
+        
     except Exception as e:
-        print(f"Eroare la încărcarea sunetelor: {e}")
-        print("Asigură-te că ai folderul 'sounds' și fișierele shoot.wav, explosion.wav, music.wav")
+        print(f"Error loading sounds: {e}")
+        print("Ensure you have the 'sounds' folder and files like shoot.wav, explosion.wav, music.wav")
 
-    print("Resursele de bază au fost încărcate corect.")
+    print("Basic assets loaded successfully.")
     
 except pygame.error as e:
-    print(f"Eroare la încărcarea imaginilor de bază: {e}")
-    print("Asigură-te că ai imaginile în folderul 'photos/'.")
+    print(f"Error loading base images: {e}")
+    print("Ensure you have the images in the 'photos/' folder.")

@@ -13,27 +13,27 @@ class Bomb(object):
             self.height = 40
             self.health = 3
             self.max_health = 3
-            self.damage = 10     # Daune mici
-            self.vel = 8         # Cele mici sunt mai rapide
+            self.damage = 10     # Small damage
+            self.vel = 8         # Small ones are faster
         elif self.size_type == 'medium':
             self.width = 64
             self.height = 64
             self.health = 5
             self.max_health = 5
-            self.damage = 20     # Daune medii
+            self.damage = 20     # Medium damage
             self.vel = 6
         else:
             self.width = 90
             self.height = 90
             self.health = 7
             self.max_health = 7
-            self.damage = 35     # Daune mari
-            self.vel = 4         # Cele mari sunt mai lente
+            self.damage = 35     # High damage
+            self.vel = 4         # Large ones are slower
 
-        # Setam Hitbox-ul
+        # Set the Hitbox
         self.hitbox = (self.x, self.y, self.width, self.height)
 
-        # Folosim imaginea BOMB_IMG din settings si o scalam
+        # Use BOMB_IMG from settings and scale it
         if 'BOMB_IMG' in globals() and BOMB_IMG:
             self.image = pygame.transform.scale(BOMB_IMG, (self.width, self.height))
         else:
@@ -41,21 +41,21 @@ class Bomb(object):
                 base_img = pygame.image.load(os.path.join(ASSET_DIR, 'bomb.png'))
                 self.image = pygame.transform.scale(base_img, (self.width, self.height))
             except Exception as e:
-                print(f"Eroare imagine bombă: {e}")
+                print(f"Bomb image error: {e}")
                 self.image = pygame.Surface((self.width, self.height))
                 self.image.fill((255, 0, 0))
 
     def draw(self, win):
-        # Desenam bomba
+        # Draw the bomb
         win.blit(self.image, (self.x, self.y))
         
-        # Desenam Bara de Viata a Bombei
-        # Bara fundal (rosu)
+        # Draw the Bomb's Health Bar
+        # Background bar (red)
         bar_width = self.width
         bar_height = 5
         pygame.draw.rect(win, (255, 0, 0), (self.x, self.y - 10, bar_width, bar_height))
         
-        # Bara viață curentă (verde)
+        # Current health bar (green)
         if self.max_health > 0:
             health_ratio = self.health / self.max_health
             current_bar_width = bar_width * health_ratio
@@ -66,7 +66,7 @@ class Bomb(object):
         self.hitbox = (self.x, self.y, self.width, self.height)
 
     def hit(self):
-        # Returneaza True daca bomba a fost distrusa
+        # Returns True if the bomb is destroyed
         if self.health > 0:
             self.health = self.health - 1
         return self.health <= 0

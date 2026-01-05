@@ -1,174 +1,56 @@
 import pygame
-from settings import * # Constantele și imaginile
-from player import Player   # Clasa ta
-from bullet import Bullet   # Clasa ta
+from settings import * 
+from player import Player   
+from bullet import Bullet   
 from bomb import Bomb
 from pickup import Pickup
 from coin import Coin
 from ammo_pack import AmmoPack
 from health_pack import HealthPack
 from background import Background
+from pause_menu import show_pause_menu  
+from spawn_functions import *
 
 import random
 from utils import check_collision
 
 def run_game(win, clock):
-
     pygame.font.init()
 
     font = pygame.font.SysFont('arial', 30, True)
     game_over_font = pygame.font.SysFont('comicsans', 100, True)
     pause_title_font = pygame.font.SysFont('comicsans', 70, True)
     pause_button_font = pygame.font.SysFont('arial', 35, True)
-    warning_font = pygame.font.SysFont('impact', 50) # Font mare și gros
+    warning_font = pygame.font.SysFont('impact', 50) # Large and bold font
 
-    # --- PORNEȘTE MUZICA ---
     try:
-        # -1 înseamnă că se repetă la infinit (loop)
+        # -1 means it repeats infinitely (loop)
         pygame.mixer.music.play(-1) 
     except Exception:
         pass
 
-    # --- Creare Obiecte ---
+    # --- Create Objects ---
     plane = Player(100, WIN_HEIGHT // 2, 64, 64)
     bullets = []
     bombs = []
     pickups = []
     score = 0
 
-    # --- Variabile pentru Dificultate ---
+    # Difficulty Variables 
     ADD_BOMB_EVENT = pygame.USEREVENT + 1
     base_spawn_time = 2000
     pygame.time.set_timer(ADD_BOMB_EVENT, base_spawn_time)
     start_ticks = pygame.time.get_ticks()
 
-    # --- Eveniment pentru pickup ---
+    # Pickup Event 
     ADD_PICKUP_EVENT = pygame.USEREVENT + 2 
     pygame.time.set_timer(ADD_PICKUP_EVENT, 3000)
 
-    # --- BACKGROUND (Parallax) ---
+    # BACKGROUND (Parallax) 
     bg_far = Background(BG_FAR_IMG, speed=1)
     bg_near = Background(BG_NEAR_IMG, speed=3)
 
-    # --- FUNCȚIE PAUSE MENU ---
-    def show_pause_menu():
-        pygame.mouse.set_visible(True)
-        # --- COLORS ---
-        WHITE = (255, 255, 255)
-        BLACK = (0, 0, 0)
-        HOVER_COLOR = (200, 200, 200)
-        
-        # --- BLUR EFFECT ---
-        # Capturăm ecranul curent
-        screenshot = win.copy()
-
-        pygame.mixer.music.pause()
-        
-        # Creăm un overlay semi-transparent
-        blur_surface = pygame.Surface((WIN_WIDTH, WIN_HEIGHT))
-        blur_surface.set_alpha(180)  # Transparență
-        blur_surface.fill((20, 20, 40))  # Albastru închis
-        
-        # --- BUTTON DIMENSIONS ---
-        button_width = 300
-        button_height = 60
-        button_x = WIN_WIDTH // 2 - button_width // 2
-        button_spacing = 80
-        
-        continue_button = pygame.Rect(button_x, 220, button_width, button_height)
-        restart_button = pygame.Rect(button_x, 220 + button_spacing, button_width, button_height)
-        menu_button = pygame.Rect(button_x, 220 + button_spacing * 2, button_width, button_height)
-        quit_button = pygame.Rect(button_x, 220 + button_spacing * 3, button_width, button_height)
-        
-        # --- PAUSE LOOP ---
-        paused = True
-        choice = None
-        
-        while paused:
-            clock.tick(60)
-            mouse_pos = pygame.mouse.get_pos()
-            
-            # --- EVENTS ---
-            for event in pygame.event.get():
-                if event.type == pygame.QUIT:
-                    choice = "quit"
-                    paused = False
-                
-                if event.type == pygame.KEYDOWN:
-                    if event.key == pygame.K_ESCAPE:
-                        choice = "continue"
-                        paused = False
-                
-                if event.type == pygame.MOUSEBUTTONDOWN:
-                    if continue_button.collidepoint(mouse_pos):
-                        choice = "continue"
-                        paused = False
-                    elif restart_button.collidepoint(mouse_pos):
-                        choice = "restart"
-                        paused = False
-                    elif menu_button.collidepoint(mouse_pos):
-                        choice = "menu"
-                        paused = False
-                    elif quit_button.collidepoint(mouse_pos):
-                        choice = "quit"
-                        paused = False
-            
-            # --- DRAW ---
-            win.blit(screenshot, (0, 0))  # Ecranul original
-            win.blit(blur_surface, (0, 0))  # Overlay blur
-            
-            # Title
-            title = pause_title_font.render("PAUSED", True, WHITE)
-            title_rect = title.get_rect(center=(WIN_WIDTH // 2, 120))
-            win.blit(title, title_rect)
-            
-            # --- CONTINUE BUTTON ---
-            if continue_button.collidepoint(mouse_pos):
-                pygame.draw.rect(win, HOVER_COLOR, continue_button, border_radius=10)
-            else:
-                pygame.draw.rect(win, WHITE, continue_button, border_radius=10)
-            pygame.draw.rect(win, BLACK, continue_button, 3, border_radius=10)
-            text = pause_button_font.render("CONTINUE", True, BLACK)
-            text_rect = text.get_rect(center=continue_button.center)
-            win.blit(text, text_rect)
-            
-            # --- RESTART BUTTON ---
-            if restart_button.collidepoint(mouse_pos):
-                pygame.draw.rect(win, HOVER_COLOR, restart_button, border_radius=10)
-            else:
-                pygame.draw.rect(win, WHITE, restart_button, border_radius=10)
-            pygame.draw.rect(win, BLACK, restart_button, 3, border_radius=10)
-            text = pause_button_font.render("RESTART", True, BLACK)
-            text_rect = text.get_rect(center=restart_button.center)
-            win.blit(text, text_rect)
-            
-            # --- MAIN MENU BUTTON ---
-            if menu_button.collidepoint(mouse_pos):
-                pygame.draw.rect(win, HOVER_COLOR, menu_button, border_radius=10)
-            else:
-                pygame.draw.rect(win, WHITE, menu_button, border_radius=10)
-            pygame.draw.rect(win, BLACK, menu_button, 3, border_radius=10)
-            text = pause_button_font.render("MAIN MENU", True, BLACK)
-            text_rect = text.get_rect(center=menu_button.center)
-            win.blit(text, text_rect)
-            
-            # --- QUIT BUTTON ---
-            if quit_button.collidepoint(mouse_pos):
-                pygame.draw.rect(win, HOVER_COLOR, quit_button, border_radius=10)
-            else:
-                pygame.draw.rect(win, WHITE, quit_button, border_radius=10)
-            pygame.draw.rect(win, BLACK, quit_button, 3, border_radius=10)
-            text = pause_button_font.render("QUIT", True, BLACK)
-            text_rect = text.get_rect(center=quit_button.center)
-            win.blit(text, text_rect)
-            
-            pygame.display.update()
-
-        pygame.mouse.set_visible(False)
-        pygame.mixer.music.unpause()
-        return choice
-
-    # --- Functii interne ---
+    # Internal drawing function 
     def redrawGameWindow():
         if not game_over:
             bg_far.draw(win)
@@ -192,18 +74,18 @@ def run_game(win, clock):
         win.blit(ammo_text, (10, 40))
 
         if no_ammo_blink_count > 0 and (no_ammo_blink_count % 2 == 0):
-            warn_text = warning_font.render("OUT OF AMMO!", 1, (255, 0, 0)) # Roșu
+            warn_text = warning_font.render("OUT OF AMMO!", 1, (255, 0, 0)) # Red
             text_rect = warn_text.get_rect(center=(WIN_WIDTH // 2, WIN_HEIGHT // 2 - 50))
             win.blit(warn_text, text_rect)
 
         if ammo_full_timer > 0:
-            # Text Portocaliu (Orange) ca să difere de cel Roșu
+            # Orange text to differentiate from Red
             full_text = warning_font.render("AMMO IS FULL!", 1, (255, 165, 0)) 
             text_rect = full_text.get_rect(center=(WIN_WIDTH // 2, WIN_HEIGHT // 2))
             win.blit(full_text, text_rect)
 
         if health_full_timer > 0:
-            # Text Verde (Green)
+            # Green text
             health_text = warning_font.render("FULL HEALTH!", 1, (0, 255, 0)) 
             text_rect = health_text.get_rect(center=(WIN_WIDTH // 2, WIN_HEIGHT // 2))
             win.blit(health_text, text_rect)
@@ -215,76 +97,12 @@ def run_game(win, clock):
 
         pygame.display.update()
 
-    def try_spawn_bomb():
-        size_choice = random.choice(['small', 'small', 'medium', 'medium', 'large']) 
-        temp_bomb = Bomb(WIN_WIDTH + 50, 0, size_choice) 
-        
-        for _ in range(5):
-            rand_y = random.randrange(50, WIN_HEIGHT - temp_bomb.height - 50)
-            new_rect = pygame.Rect(WIN_WIDTH, rand_y, temp_bomb.width, temp_bomb.height)
-            
-            collision = False
-            for b in bombs:
-                existing_rect = pygame.Rect(b.x, b.y, b.width, b.height)
-                if new_rect.colliderect(existing_rect.inflate(50, 50)):
-                    collision = True
-                    break
-            
-            if not collision:
-                bombs.append(Bomb(WIN_WIDTH, rand_y, size_choice))
-                break
-
-    def try_spawn_pickup():
-        size_choice = random.choice(['small', 'small', 'small', 'medium', 'medium', 'large'])
-        type_choice = random.choice(['coin', 'coin', 'coin', 'ammo', 'health', 'health'])
-        
-        # 2. Creăm obiectul specific TEMPORAR (ca să îi știm dimensiunile width/height)
-        # Îl punem inițial la Y=0, îl vom muta mai jos când testăm pozițiile
-        temp_pickup = None
-        spawn_x = WIN_WIDTH + 50
-
-        if type_choice == 'coin':
-            temp_pickup = Coin(spawn_x, 0, size_choice)
-        elif type_choice == 'ammo':
-            # Atenție: Asigură-te că numele clasei e corect (Ammo sau AmmoPack)
-            temp_pickup = AmmoPack(spawn_x, 0, size_choice) 
-        elif type_choice == 'health':
-            temp_pickup = HealthPack(spawn_x, 0, size_choice)
-        
-        for _ in range(5):
-            rand_y = random.randrange(50, WIN_HEIGHT - temp_pickup.height - 50)
-            new_rect = pygame.Rect(WIN_WIDTH, rand_y, temp_pickup.width, temp_pickup.height)
-            
-            collision = False
-            
-            for b in bombs:
-                b_rect = pygame.Rect(b.x, b.y, b.width, b.height)
-                if new_rect.colliderect(b_rect.inflate(60, 60)): 
-                    collision = True
-                    break
-            
-            if not collision:
-                for p in pickups:
-                    p_rect = pygame.Rect(p.x, p.y, p.width, p.height)
-                    if new_rect.colliderect(p_rect.inflate(50, 50)):
-                        collision = True
-                        break
-            
-            if not collision:
-                if type_choice == 'coin':
-                    pickups.append(Coin(WIN_WIDTH, rand_y, size_choice))
-                elif type_choice == 'ammo':
-                    pickups.append(AmmoPack(WIN_WIDTH, rand_y, size_choice))
-                elif type_choice == 'health':
-                    pickups.append(HealthPack(WIN_WIDTH, rand_y, size_choice))
-                break
-
-    no_ammo_blink_count = 0  # Câte "stări" mai are de parcurs (aprins/stins)
-    no_ammo_timer = 0        # Cronometru pentru durata fiecărei clipiri
+    no_ammo_blink_count = 0  # How many "states" left to cycle (on/off)
+    no_ammo_timer = 0        # Timer for the duration of each blink
     ammo_full_timer = 0
     health_full_timer = 0
 
-    # --- FADE IN FROM BLACK ---
+    # FADE IN FROM BLACK 
     fade = pygame.Surface((WIN_WIDTH, WIN_HEIGHT))
     fade.fill((0, 0, 0))
     pygame.mouse.set_visible(False)
@@ -300,7 +118,7 @@ def run_game(win, clock):
         pygame.display.update()
         clock.tick(60)
 
-    # --- Bucla Principală ---
+    # Main Loop 
     game_over = False 
     run = True
 
@@ -319,14 +137,14 @@ def run_game(win, clock):
         if health_full_timer > 0:
             health_full_timer = health_full_timer - 1
 
-        # --- LOGICA DE ACTUALIZARE CLIPIRE ---
+        # BLINK UPDATE LOGIC 
         if no_ammo_blink_count > 0:
             if no_ammo_timer > 0:
                 no_ammo_timer = no_ammo_timer - 1
             else:
-                # Când timerul e gata, trecem la următoarea stare (din 6 în 5, din 5 în 4...)
+                # When timer finishes, go to next state (from 6 to 5, 5 to 4...)
                 no_ammo_blink_count = no_ammo_blink_count - 1
-                no_ammo_timer = 10 # Resetăm timerul pentru următoarea fază
+                no_ammo_timer = 10 # Reset timer for next phase
 
         bg_far.update()
         bg_near.update()
@@ -335,33 +153,33 @@ def run_game(win, clock):
             if event.type == pygame.QUIT:
                 return "quit"
 
-            # --- PAUSE CU ESC ---
+            # --- PAUSE WITH ESC ---
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE and not game_over:
-                    pause_choice = show_pause_menu()
+                    pause_choice = show_pause_menu(win, clock)
                     
                     if pause_choice == "continue":
-                        pass  # Continuă jocul
+                        pass  # Continue game
                     elif pause_choice == "restart":
-                        return "restart"  # Returnează signal pentru restart
+                        return "restart"  # Return signal for restart
                     elif pause_choice == "menu":
-                        return "menu"  # Returnează signal pentru meniu
+                        return "menu"  # Return signal for menu
                     elif pause_choice == "quit":
                         return "quit"
     
             if event.type == ADD_BOMB_EVENT:
-                try_spawn_bomb()
+                try_spawn_bomb(bombs)
                 pygame.time.set_timer(ADD_BOMB_EVENT, int(current_spawn_time))
 
             if event.type == ADD_PICKUP_EVENT:
-                try_spawn_pickup()
+                try_spawn_pickup(pickups,bombs)
 
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if plane.flying_straight and event.button == 1 and not game_over: 
                     if plane.ammo > 0:
                         plane.ammo -= 1
 
-                        # --- SUNET TRAGERE ---
+                        # SHOOTING SOUND 
                         if SHOOT_SOUND:
                             SHOOT_SOUND.play()
 
@@ -371,15 +189,15 @@ def run_game(win, clock):
                         spawn_y = plane.y + (plane.height // 2) - (bullet_h // 2)
                         bullets.append(Bullet(spawn_x, spawn_y, bullet_w, bullet_h))
                     else:
-                        print("Fără muniție!")
+                        print("Out of ammo!")
 
-                        # --- SUNET EMPTY ---
+                        # EMPTY SOUND 
                         if OUT_OF_AMMO_SOUND:
                             OUT_OF_AMMO_SOUND.play()
 
-                        if no_ammo_blink_count == 0: # Doar dacă nu rulează deja
+                        if no_ammo_blink_count == 0: # Only if not already running
                             no_ammo_blink_count = 6
-                            no_ammo_timer = 10 # Cât de repede clipește (10 frame-uri)
+                            no_ammo_timer = 10 # How fast it blinks (10 frames)
 
         if not game_over:
             keys = pygame.key.get_pressed()
@@ -413,7 +231,7 @@ def run_game(win, clock):
                         destroyed = bomb.hit()
                         bullets.remove(bullet)
 
-                        # --- SUNET EXPLOZIE (Dacă bomba e distrusă sau doar lovită) ---
+                        # EXPLOSION SOUND (If bomb destroyed or just hit) 
                         if EXPLOSION_SOUND:
                             EXPLOSION_SOUND.play()
                         
@@ -434,21 +252,20 @@ def run_game(win, clock):
                     plane.take_damage(bomb.damage)
                     bombs.remove(bomb)
 
-                    # --- SUNET EXPLOZIE (Dacă bomba e distrusă sau doar lovită) ---
+                    # EXPLOSION SOUND (If bomb destroyed or just hit)
                     if EXPLOSION_SOUND:
                         EXPLOSION_SOUND.play()
                     
                     if plane.health <= 0:
-                        # 1. Oprim muzica de fundal ca să se audă sunetul de final
+                        # 1. Stop background music to hear end sound
                         pygame.mixer.music.stop()
                         
-                        # 2. Pornim sunetul de Game Over
+                        # 2. Play Game Over sound
                         if GAME_OVER_SOUND:
                             GAME_OVER_SOUND.play()
-                            
-                        # -----------------------------
+                
                         game_over = True
-                        print("Jocul s-a terminat!")
+                        print("Game Over!")
 
             for pickup in pickups[:]:
                 pickup.move()
@@ -482,7 +299,7 @@ def run_game(win, clock):
                             pickups.remove(pickup)
                         else:
                             print("Health Full!")
-                            health_full_timer = 90 # 3 secunde
-                            pickups.remove(pickup) # Ștergem pachetul oricum
+                            health_full_timer = 90 # 3 seconds
+                            pickups.remove(pickup) # Delete pack anyway
 
         redrawGameWindow()

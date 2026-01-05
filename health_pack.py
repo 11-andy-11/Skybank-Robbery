@@ -5,7 +5,7 @@ from pickup import Pickup
 
 class HealthPack(Pickup):
     def __init__(self, x, y, size_type):
-        # 1. Calculăm dimensiunile și valoarea specifică pentru VIAȚĂ
+        # Calculate the dimensions and specific value for LIFE
         self.value = 0
         w, h = 30, 30
 
@@ -19,7 +19,7 @@ class HealthPack(Pickup):
             w, h = 90, 90
             self.value = 50 # 50 HP
 
-        # 2. Încărcăm imaginea specifică (health_pack.png)
+        # Upload the specific image (health_pack.png)
         img = None
         if 'HEALTH_PACK_IMG' in globals() and HEALTH_PACK_IMG:
              img = pygame.transform.scale(HEALTH_PACK_IMG, (w, h))
@@ -30,9 +30,9 @@ class HealthPack(Pickup):
                 img = pygame.transform.scale(base_img, (w, h))
              except Exception as e:
                 print(f"Eroare imagine health: {e}")
-                # Dacă nu o găsim, facem un pătrat ROȘU (specific pentru viață)
+                # If we don't find it, we make a RED square (specific to life)
                 img = pygame.Surface((w, h))
                 img.fill((255, 0, 0))
 
-        # 3. Apelăm părintele (Pickup)
+        # We call the parent (Pickup)
         super().__init__(x, y, w, h, img)

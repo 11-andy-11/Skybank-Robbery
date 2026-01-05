@@ -1,4 +1,3 @@
-# coin.py
 from pickup import Pickup
 import pygame
 import os
@@ -6,12 +5,12 @@ from settings import *
 
 class Coin(Pickup):
     def __init__(self, x, y, size_type):
-        # 1. Calculăm valorile specifice AICI
+        # We calculate the specific values HERE
         self.value = 0
         width = 30
         height = 30
         
-        # Logica mutată din vechiul Pickup
+        # Logic moved from the old Pickup class
         if size_type == 'small':
             width, height = 40, 40
             self.value = 3
@@ -22,14 +21,14 @@ class Coin(Pickup):
             width, height = 90, 90
             self.value = 7
 
-        # Încărcăm imaginea
+        # Load the image
         img = None
         if 'MONEY_BAG_IMG' in globals() and MONEY_BAG_IMG:
              img = pygame.transform.scale(MONEY_BAG_IMG, (width, height))
         else:
-             # Fallback simplificat
+             # Simplified fallback
              img = pygame.Surface((width, height))
              img.fill((255, 215, 0))
 
-        # 2. Apelăm părintele cu datele gata calculate
+        # 2. Call the parent with the calculated data
         super().__init__(x, y, width, height, img)
