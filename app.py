@@ -4,15 +4,15 @@ from settings import *
 from intro import play_intro
 from main import run_game
 
-# --- INIȚIALIZARE PYGAME ---
+# --- PYGAME INITIALIZATION ---
 pygame.init()
 win = pygame.display.set_mode((WIN_WIDTH, WIN_HEIGHT))
 pygame.display.set_caption("Skybank Robbery")
 clock = pygame.time.Clock()
 
-# --- FUNCȚIE PENTRU MENIU ---
+# --- MENU FUNCTION ---
 def show_main_menu():
-    # --- ARATĂ CURSORUL ---
+    # --- SHOW CURSOR ---
     pygame.mouse.set_visible(True)
     
     # --- LOAD ASSETS ---
@@ -47,7 +47,7 @@ def show_main_menu():
         clock.tick(60)
         win.blit(bg, (0, 0))
         
-        # Title
+        # --- TITLE ---
         title = title_font.render("Skybank Robbery", True, WHITE)
         title_rect = title.get_rect(center=(WIN_WIDTH // 2, 150))
         win.blit(title, title_rect)
@@ -122,7 +122,7 @@ while game_running:
         play_intro(win, clock)
         result = run_game(win, clock)
         
-        # Loop pentru restart
+        # Loop for restart
         while result == "restart":
             play_intro(win, clock)
             result = run_game(win, clock)

@@ -7,7 +7,7 @@ from ammo_pack import AmmoPack
 from health_pack import HealthPack
 
 def try_spawn_bomb(bombs):
-        #the dimension of the bomb is choosen random
+        # The dimension of the bomb is choosen random
         size_choice = random.choice(['small', 'small', 'medium', 'medium', 'large']) 
         temp_bomb = Bomb(WIN_WIDTH + 50, 0, size_choice) 
         

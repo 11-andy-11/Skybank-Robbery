@@ -65,7 +65,7 @@ class Player(object):
 
         else:
            
-            #reset count when the plane flights straight
+            # Reset count when the plane flights straight
             self.flightCount = 0
             self.image = self.flyStraight_img
         

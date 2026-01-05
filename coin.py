@@ -30,5 +30,5 @@ class Coin(Pickup):
              img = pygame.Surface((width, height))
              img.fill((255, 215, 0))
 
-        # 2. Call the parent with the calculated data
+        # Call the parent with the calculated data
         super().__init__(x, y, width, height, img)
