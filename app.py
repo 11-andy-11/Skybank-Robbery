@@ -127,11 +127,10 @@ while game_running:
             play_intro(win, clock)
             result = run_game(win, clock)
         
-        # Verificăm rezultatul final
+        # Check the final result
         if result == "quit":
             game_running = False
-        # Dacă e "menu", loop-ul exterior va arăta meniul din nou
-    
+       
     elif choice == "quit":
         game_running = False
 

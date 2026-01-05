@@ -1,4 +1,3 @@
-# background.py
 import pygame
 
 class Background:

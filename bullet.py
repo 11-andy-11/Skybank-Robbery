@@ -1,4 +1,3 @@
-# bullet.py
 import pygame
 from settings import * 
 class Bullet(object):
@@ -9,13 +8,12 @@ class Bullet(object):
         self.height = height
         self.vel = 15 
         
-        # --- SCALARE IMAGINE GLONȚ (NOU) ---
-        # Scalăm imaginea originală a glonțului la dimensiunile specificate (width, height)
-        if images_loaded and BULLET_IMG: # Verificăm dacă imaginea a fost încărcată cu succes
+        # Scale the original bullet image to the specified dimensions (width, height)
+        if images_loaded and BULLET_IMG: # Check if the image was loaded successfully
             self.image = pygame.transform.scale(BULLET_IMG, (self.width, self.height))
         else:
-            self.image = None # În caz de eroare, nu avem imagine
-            print("Eroare: Imaginea pentru glonț nu a fost încărcată!")
+            self.image = None # In case of error, we have no image
+            print("Error: Bullet image was not loaded!")
 
         self.hitbox = (self.x, self.y, self.width, self.height)
 
@@ -24,4 +22,4 @@ class Bullet(object):
         
     def move(self):
         self.x += self.vel
-        self.hitbox = (self.x, self.y, self.width, self.height) # Actualizează și hitbox-ul la mișcare
+        self.hitbox = (self.x, self.y, self.width, self.height) # Update the hitbox upon movement

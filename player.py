@@ -3,93 +3,83 @@ from settings import *
 
 class Player(object):
     def __init__(self, x, y, width, height):
-        # Pozitia si dimensiunea jucatorului
+        # Player position and size
         self.x = x
         self.y = y
         self.width = width
         self.height = height
-        self.vel = 5  # Viteza de miscare
+        self.vel = 5  # Movement speed
 
-        # Viata jucatorului
-        self.health = 100  # Viata curenta
-        self.max_health = 130  # Viata maxima absoluta
-        self.current_max = 100  # Viata maxima actuala (poate creste treptat)
+        # Player health
+        self.health = 100  # Current life
+        self.max_health = 130  # Absolute maximum life
+        self.current_max = 100  # Current maximum life (may increase gradually)
 
-        # Munitia jucatorului
+        # Player ammo
         self.ammo = 25
         self.max_ammo = 25
 
-        # Hitbox pentru coliziuni
+        # Hitbox for collision
         self.hitbox = (self.x, self.y, self.width, self.height)
 
-        # Pentru animatie
+        # For animation
         self.flightCount = 0
         self.up = False
         self.down = False
         self.flying_straight = True
 
-        # Incarcam imaginile pentru zbor in sus
+        # Loading images for the flight up.
         self.flyUp_imgs = []
         for img in FLY_UP_IMGS:
             self.flyUp_imgs.append(pygame.transform.scale(img, (self.width, self.height)))
 
-        # Incarcam imaginile pentru zbor in jos
+        # Loading images for the flight down
         self.flyDown_imgs = []
         for img in FLY_DOWN_IMGS:
             self.flyDown_imgs.append(pygame.transform.scale(img, (self.width, self.height)))
 
-        # Imaginea pentru zbor drept
+        # The image for straight flight
         self.flyStraight_img = pygame.transform.scale(FLY_STRAIGHT_IMG, (self.width, self.height))
 
     def draw(self, win):
-        # --- LOGICA PENTRU URCARE (UP) ---
         if self.up:
-            # Siguranță: Dacă cumva a sărit peste 8, îl aducem înapoi la 8
+            # Safety: If somehow it jumped over 8, we bring it back to 8
             if self.flightCount > 8:
                 self.flightCount = 8
 
-            # 1. Alegem imaginea curentă (folosim direct contorul ca index)
-            # Folosim numele corect: self.flyUp_imgs
+            # Current image 
             self.image = self.flyUp_imgs[self.flightCount]
             
-            # 2. Creștem contorul DOAR dacă nu am ajuns la ultima poză (index 8)
-            # Asta face ca animația să se blocheze la maxim (45 grade) cât timp ții apăsat
+            # We increase the counter only if we haven't reached the last picture (index 8)
             if self.flightCount < 8:
                 self.flightCount += 1
 
-        # --- LOGICA PENTRU COBORÂRE (DOWN) ---
         elif self.down:
             if self.flightCount > 8:
                 self.flightCount = 8
 
-            # Folosim numele corect: self.flyDown_imgs
             self.image = self.flyDown_imgs[self.flightCount]
             
-            # La fel, blocăm la ultima poză
             if self.flightCount < 8:
                 self.flightCount += 1
 
-        # --- LOGICA DE RESETARE (STRAIGHT) ---
         else:
-            # Când iei degetul, resetăm la 0.
-            # Astfel, data viitoare când apeși, animația începe iar de la 15 grade.
+           
+            #reset count when the plane flights straight
             self.flightCount = 0
-            
-            # Folosim numele corect: self.flyStraight_img
             self.image = self.flyStraight_img
-
-        # --- DESENAREA FINALĂ ---
-        # Desenăm imaginea care a fost aleasă mai sus în if/else
+        
+        # Draw the image that was chosen above in the if/else
         win.blit(self.image, (self.x, self.y))
 
-        # Calculam cate pixeli reprezinta 1 punct de viata
+        # Calculate how many pixels represent 1 life point
         pixels_per_hp = self.width / 100
 
-        # Desenam bara rosie (background, limita maxima curenta de viata)
+        # Draw the red bar (background, current maximum life limit)
         red_bar_width = self.current_max * pixels_per_hp
         pygame.draw.rect(win, (255,0,0), (self.x, self.y - 20, red_bar_width, 10))
 
-        # Desenam bara verde (viata curenta)
+        # Draw the green bar (current health)
         green_bar_width = self.health * pixels_per_hp
 
         if green_bar_width > red_bar_width:
@@ -98,23 +88,23 @@ class Player(object):
         if self.health > 0:
             pygame.draw.rect(win, (0,128,0), (self.x, self.y - 20, green_bar_width, 10))
 
-        # Actualizam hitbox-ul, in caz ca s-a modificat pozitia
+        # Update the hitbox, in case the position changed
         self.hitbox = (self.x, self.y, self.width, self.height)
 
     def take_damage(self, amount):
-        # Scadem viata doar daca jucatorul mai are viata
+        # Decrease health only if the player still has health
         if self.health > 0:
             self.health -= amount
             if self.health < 0:
                 self.health = 0
-        print(f"Lovit! Viata ramasa: {self.health}")
+        print(f"Hit! Remaining health: {self.health}")
 
     def add_health(self, amount):
-        # Daca deja are viata maxima, nu se adauga nimic
+        # If already at max health, do not add anything
         if self.health >= self.max_health:
             return False
 
-        # Adaugam viata
+        # Add health
         self.health += amount
         if self.health > self.current_max:
             self.current_max = self.health
@@ -127,7 +117,7 @@ class Player(object):
         return True
 
     def add_ammo(self, amount):
-        # Daca nu avem deja munitie maxima, putem adauga
+        # If we are not already at max ammo, we can add more
         if self.ammo < self.max_ammo:
             self.ammo += amount
             if self.ammo > self.max_ammo:
