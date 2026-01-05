@@ -79,7 +79,7 @@ def run_game(win, clock):
             win.blit(warn_text, text_rect)
 
         if ammo_full_timer > 0:
-            # Orange text to differentiate from Red
+            # Orange text
             full_text = warning_font.render("AMMO IS FULL!", 1, (255, 165, 0)) 
             text_rect = full_text.get_rect(center=(WIN_WIDTH // 2, WIN_HEIGHT // 2))
             win.blit(full_text, text_rect)
@@ -127,9 +127,6 @@ def run_game(win, clock):
 
         seconds_played = (pygame.time.get_ticks() - start_ticks) // 1000
         current_spawn_time = max(500, base_spawn_time - (seconds_played * 50))
-        
-        #bg_near.speed = min(6, 2 + seconds_played * 0.05)
-        #bg_far.speed = min(3, 0.5 + seconds_played * 0.02)
 
         if ammo_full_timer > 0:
             ammo_full_timer = ammo_full_timer - 1
@@ -289,7 +286,7 @@ def run_game(win, clock):
                             pickups.remove(pickup)
                         else:
                             print("Ammo Full!")
-                            ammo_full_timer = 90
+                            ammo_full_timer = 90 # 3 seconds
                             pickups.remove(pickup)
     
                     elif isinstance(pickup, HealthPack):
@@ -300,6 +297,6 @@ def run_game(win, clock):
                         else:
                             print("Health Full!")
                             health_full_timer = 90 # 3 seconds
-                            pickups.remove(pickup) # Delete pack anyway
+                            pickups.remove(pickup)
 
         redrawGameWindow()

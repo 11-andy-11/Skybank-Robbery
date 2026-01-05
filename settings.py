@@ -16,11 +16,10 @@ except NameError:
 # --- Load Images ---
 images_loaded = False
 try:
-    # 1. Image for flying STRAIGHT (Single image, not a list)
+    # 1. Image for flying STRAIGHT
     FLY_STRAIGHT_IMG = pygame.image.load(os.path.join(ASSET_DIR, 'forward.png'))
     
     # 2. Vector for flying UP (9 images)
-    # I loaded 'up.png' 9 times (or variants). If you have up1.png, up2.png, modify here.
     FLY_UP_IMGS = [
         pygame.image.load(os.path.join(ASSET_DIR, 'up-30-degrees.png')),
         pygame.image.load(os.path.join(ASSET_DIR, 'up-30-degrees.png')),
@@ -77,13 +76,13 @@ try:
 
     try:
         SHOOT_SOUND = pygame.mixer.Sound(os.path.join(SOUND_DIR, 'shoot.wav'))
-        SHOOT_SOUND.set_volume(0.3) # 30% Volume (so it's not deafening)
+        SHOOT_SOUND.set_volume(0.3) # 30% Volume
 
         EXPLOSION_SOUND = pygame.mixer.Sound(os.path.join(SOUND_DIR, 'explosion.wav'))
         EXPLOSION_SOUND.set_volume(0.4)
 
         OUT_OF_AMMO_SOUND = pygame.mixer.Sound(os.path.join(SOUND_DIR, 'out_of_ammo.wav'))
-        OUT_OF_AMMO_SOUND.set_volume(0.6) # A bit louder to be heard clearly
+        OUT_OF_AMMO_SOUND.set_volume(0.6)
 
         GAME_OVER_SOUND = pygame.mixer.Sound(os.path.join(SOUND_DIR, 'game_over.wav'))
         GAME_OVER_SOUND.set_volume(1.0) # Max volume

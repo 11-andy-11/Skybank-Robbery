@@ -1,4 +1,3 @@
-# pickup.py
 import pygame
 
 class Pickup(object):
